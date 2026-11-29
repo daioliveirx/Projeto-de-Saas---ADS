@@ -42,7 +42,7 @@ public class LojaServlet extends HttpServlet {
             dao.inserir(nome.trim(), cidadeId);
             sessao.setAttribute("mensagem", "Loja cadastrada com sucesso!");
         } catch (Exception e) {
-            sessao.setAttribute("mensagem", "Nao foi possivel cadastrar: " + e.getMessage());
+            sessao.setAttribute("mensagem", "Não foi possível cadastrar: " + e.getMessage());
         }
         resp.sendRedirect(req.getContextPath() + "/lojas");
     }

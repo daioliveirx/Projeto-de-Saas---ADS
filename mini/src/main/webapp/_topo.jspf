@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="true" %>
 <%@ page import="java.util.*, br.impacta.mini.model.*" %>
 <%!
-    // Funcoes de ajuda usadas pelas paginas
+    // Funções de ajuda usadas pelas páginas
     static String esc(String s) {            // evita que texto digitado quebre o HTML
         if (s == null) return "";
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
@@ -9,29 +9,46 @@
     static String dinheiro(double v) {       // 1580.5 -> 1.580,50
         return String.format(new Locale("pt", "BR"), "%,.2f", v);
     }
+    static String dataBr(String s) {         // 2026-11-15 10:30:00 -> 15/11/2026 10:30
+        if (s == null || s.length() < 16) return esc(s);
+        return s.substring(8, 10) + "/" + s.substring(5, 7) + "/" + s.substring(0, 4) + " " + s.substring(11, 16);
+    }
+%>
+<%
+    // Cada página diz qual é ela (String pagina = "lojas";) antes de incluir este arquivo.
+    String ctx = request.getContextPath();
 %>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Caixa da Loja</title>
-  <link rel="stylesheet" href="<%= request.getContextPath() %>/estilo.css">
+  <link rel="stylesheet" href="<%= ctx %>/estilo.css">
 </head>
 <body>
-<nav>
-  <a href="<%= request.getContextPath() %>/index.jsp">Inicio</a>
-  <a href="<%= request.getContextPath() %>/lojas">Lojas e Caixa</a>
-  <a href="<%= request.getContextPath() %>/movimentos">Movimentos</a>
-</nav>
+<header class="topo">
+  <div class="interno">
+    <a class="marca" href="<%= ctx %>/index.jsp">Caixa da Loja<small>módulo de ERP</small></a>
+    <nav>
+      <a href="<%= ctx %>/index.jsp"<%= "inicio".equals(pagina) ? " aria-current=\"page\"" : "" %>>Início</a>
+      <a href="<%= ctx %>/lojas"<%= "lojas".equals(pagina) ? " aria-current=\"page\"" : "" %>>Lojas e caixa</a>
+      <a href="<%= ctx %>/movimentos"<%= "movimentos".equals(pagina) ? " aria-current=\"page\"" : "" %>>Movimentos</a>
+      <a href="/painel/">Painel de receita</a>
+    </nav>
+  </div>
+</header>
+<main>
 <%
-    // Mensagem "de uma vez so": guardada na SESSAO pelo servlet, mostrada aqui e apagada.
+    // Mensagem "de uma vez só": guardada na SESSÃO pelo servlet, mostrada aqui e apagada.
     String mensagem = (String) session.getAttribute("mensagem");
     if (mensagem != null) {
-        out.print("<p class='msg'>" + esc(mensagem) + "</p>");
+        String tipo = mensagem.startsWith("Não foi") ? "erro" : "ok";
+        out.print("<p class=\"aviso " + tipo + "\" role=\"status\">" + esc(mensagem) + "</p>");
         session.removeAttribute("mensagem");
     }
     String erro = (String) request.getAttribute("erro");
     if (erro != null) {
-        out.print("<p class='erro'>" + esc(erro) + "</p>");
+        out.print("<p class=\"aviso erro\" role=\"alert\">" + esc(erro) + "</p>");
     }
 %>

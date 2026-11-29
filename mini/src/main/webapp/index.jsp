@@ -1,21 +1,36 @@
+<% String pagina = "inicio"; %>
 <%@ include file="_topo.jspf" %>
-<h1>Caixa da Loja - modulo de ERP</h1>
-<p>Sistema simples para cadastrar lojas e registrar Receitas e Despesas.
-   O saldo do caixa de cada loja e atualizado automaticamente pelo banco de dados.</p>
-<ul>
-  <li><a href="<%= request.getContextPath() %>/lojas">Ver lojas e saldo do caixa</a></li>
-  <li><a href="<%= request.getContextPath() %>/movimentos">Registrar Receita ou Despesa</a></li>
-</ul>
+<h1>Caixa da Loja</h1>
+<p class="apoio">Acompanhe o saldo do caixa de cada loja e registre receitas e despesas.
+   O saldo é atualizado automaticamente pelo banco de dados a cada movimento.</p>
 
-<h2>Demonstracao de sessao</h2>
+<div class="atalhos">
+  <a class="atalho" href="<%= ctx %>/lojas">
+    <strong>Lojas e caixa</strong>
+    <span>Veja o saldo de cada loja e cadastre novas lojas.</span>
+  </a>
+  <a class="atalho" href="<%= ctx %>/movimentos">
+    <strong>Registrar movimento</strong>
+    <span>Lance uma receita ou uma despesa no caixa de uma loja.</span>
+  </a>
+  <a class="atalho" href="/painel/">
+    <strong>Painel de receita</strong>
+    <span>Novo painel, alimentado pela API do data mart.</span>
+  </a>
+</div>
+
+<section class="sessao">
+  <h2>Demonstração de sessão</h2>
 <%
-    // Exemplo de GERENCIAMENTO DE SESSAO: conta quantas vezes esta pagina foi aberta
+    // Exemplo de GERENCIAMENTO DE SESSÃO: conta quantas vezes esta página foi aberta
     Integer visitas = (Integer) session.getAttribute("visitas");
     if (visitas == null) visitas = 0;
     visitas = visitas + 1;
     session.setAttribute("visitas", visitas);
 %>
-<p>Identificador da sua sessao: <code><%= session.getId() %></code></p>
-<p>Voce abriu esta pagina <b><%= visitas %></b> vez(es) nesta sessao.</p>
+  <p>Identificador da sua sessão: <code><%= session.getId() %></code></p>
+  <p>Você abriu esta página <strong><%= visitas %></strong> vez(es) nesta sessão.</p>
+</section>
+</main>
 </body>
 </html>

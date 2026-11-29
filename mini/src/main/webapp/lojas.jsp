@@ -1,33 +1,56 @@
+<% String pagina = "lojas"; %>
 <%@ include file="_topo.jspf" %>
 <%
     List<Loja> lojas = (List<Loja>) request.getAttribute("lojas");
     List<String[]> cidades = (List<String[]>) request.getAttribute("cidades");
+    double total = 0;
+    if (lojas != null) { for (Loja l : lojas) { total += l.getSaldo(); } }
 %>
-<h1>Lojas e saldo do caixa</h1>
+<h1>Lojas e caixa</h1>
+<p class="apoio">Saldo atual do caixa de cada loja. Para alterar um saldo, registre um movimento.</p>
 
-<table>
-  <tr><th>Id</th><th>Loja</th><th>Cidade</th><th>UF</th><th>Saldo do caixa (R$)</th></tr>
-  <% if (lojas != null) { for (Loja l : lojas) { %>
-  <tr>
-    <td><%= l.getId() %></td>
-    <td><%= esc(l.getNomeFantasia()) %></td>
-    <td><%= esc(l.getCidade()) %></td>
-    <td><%= esc(l.getEstado()) %></td>
-    <td class="<%= l.getSaldo() >= 0 ? "receita" : "despesa" %>"><%= dinheiro(l.getSaldo()) %></td>
-  </tr>
-  <% } } %>
-</table>
+<div class="duas">
+  <section class="bloco">
+    <div class="rolagem">
+    <table>
+      <thead>
+        <tr><th>Loja</th><th>Cidade</th><th class="num">Saldo (R$)</th></tr>
+      </thead>
+      <tbody>
+      <% if (lojas != null) { for (Loja l : lojas) { %>
+        <tr>
+          <td><%= esc(l.getNomeFantasia()) %></td>
+          <td><%= esc(l.getCidade()) %>, <%= esc(l.getEstado()) %></td>
+          <td class="num<%= l.getSaldo() < 0 ? " negativo" : "" %>"><%= dinheiro(l.getSaldo()) %></td>
+        </tr>
+      <% } } %>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Total das lojas</td><td class="num<%= total < 0 ? " negativo" : "" %>"><%= dinheiro(total) %></td></tr>
+      </tfoot>
+    </table>
+    </div>
+  </section>
 
-<h2>Cadastrar nova loja</h2>
-<form method="post" action="<%= request.getContextPath() %>/lojas">
-  <label>Nome fantasia:</label> <input type="text" name="nomeFantasia" maxlength="50" required><br>
-  <label>Cidade:</label>
-  <select name="cidadeId" required>
-    <% if (cidades != null) { for (String[] c : cidades) { %>
-      <option value="<%= c[0] %>"><%= esc(c[1]) %></option>
-    <% } } %>
-  </select><br>
-  <button type="submit">Cadastrar</button>
-</form>
+  <section class="bloco">
+    <h2>Nova loja</h2>
+    <form method="post" action="<%= ctx %>/lojas">
+      <div class="campo">
+        <label for="nomeFantasia">Nome fantasia</label>
+        <input type="text" id="nomeFantasia" name="nomeFantasia" maxlength="50" required>
+      </div>
+      <div class="campo">
+        <label for="cidadeId">Cidade</label>
+        <select id="cidadeId" name="cidadeId" required>
+          <% if (cidades != null) { for (String[] c : cidades) { %>
+            <option value="<%= c[0] %>"><%= esc(c[1]) %></option>
+          <% } } %>
+        </select>
+      </div>
+      <button class="botao" type="submit">Cadastrar loja</button>
+    </form>
+  </section>
+</div>
+</main>
 </body>
 </html>

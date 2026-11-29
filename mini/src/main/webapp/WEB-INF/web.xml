@@ -5,6 +5,14 @@
     <welcome-file>index.jsp</welcome-file>
   </welcome-file-list>
   <session-config>
-    <session-timeout>30</session-timeout> <!-- sessao expira em 30 minutos sem uso -->
+    <session-timeout>30</session-timeout> <!-- sessão expira em 30 minutos sem uso -->
   </session-config>
+  <!-- Todas as páginas JSP são lidas e enviadas em UTF-8 (acentos corretos) -->
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <page-encoding>UTF-8</page-encoding>
+    </jsp-property-group>
+  </jsp-config>
 </web-app>

@@ -18,7 +18,7 @@ sudo mysql caixa_erp -e "SELECT * FROM CaixaAtual;"
 ```bash
 sudo bash implantacao/scripts/implantar.sh
 ```
-Ele clona o repositorio do projeto, gera `mini.war` e `caixa-api.war` com o Maven e copia para `/opt/tomcat10/webapps`.
+Ele clona o repositorio do projeto, gera `mini.war` e `caixa-api.war` com o Maven e copia para `/var/lib/tomcat10/webapps`.
 
 ## 3.3 Testar
 | O que | Endereco |

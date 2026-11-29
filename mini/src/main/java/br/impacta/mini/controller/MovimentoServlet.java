@@ -56,9 +56,9 @@ public class MovimentoServlet extends HttpServlet {
             sessao.setAttribute("mensagem", "Movimento registrado! O saldo da loja foi atualizado.");
         } catch (java.sql.SQLException e) {
             // erro do banco: o mais comum e escolher um departamento que nao existe na loja
-            sessao.setAttribute("mensagem", "Nao foi possivel registrar: confira loja, departamento, tipo e valor (maior que zero).");
+            sessao.setAttribute("mensagem", "Não foi possível registrar: confira loja, departamento, tipo e valor (maior que zero).");
         } catch (Exception e) {
-            sessao.setAttribute("mensagem", "Nao foi possivel registrar: preencha os campos corretamente.");
+            sessao.setAttribute("mensagem", "Não foi possível registrar: preencha os campos corretamente.");
         }
         resp.sendRedirect(req.getContextPath() + "/movimentos");
     }
