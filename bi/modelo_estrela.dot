@@ -1,0 +1,28 @@
+digraph G {
+  rankdir=LR; node [shape=plaintext, fontname="Helvetica"]; edge [color="#555555"];
+  FatoLoja [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#fff4d6"><tr><td colspan="2" bgcolor="#f5c542"><b>FatoLoja (FATO)</b></td></tr>
+    <tr><td>idPK</td><td>chave substitutiva</td></tr>
+    <tr><td>estadoSiglaFK</td><td>FK natural</td></tr>
+    <tr><td>cidadeIdFK</td><td>FK substitutiva</td></tr>
+    <tr><td>lojaIdFK</td><td>FK substitutiva</td></tr>
+    <tr><td>dptoIdFK</td><td>FK substitutiva</td></tr>
+    <tr><td>historiaIdFK</td><td>FK substitutiva</td></tr>
+    <tr><td>data</td><td>data do movimento</td></tr>
+    <tr><td bgcolor="#d6f5d6">receita</td><td bgcolor="#d6f5d6">medida</td></tr>
+    <tr><td bgcolor="#d6f5d6">despesa</td><td bgcolor="#d6f5d6">medida</td></tr>
+    <tr><td bgcolor="#d6f5d6">valorLiquido</td><td bgcolor="#d6f5d6">medida</td></tr>
+    <tr><td bgcolor="#d6f5d6">saldoAcumulado</td><td bgcolor="#d6f5d6">medida (saldo do caixa)</td></tr></table>>];
+  DimEstado [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e6efff"><tr><td colspan="2" bgcolor="#9bbcf5"><b>DimEstado</b></td></tr>
+    <tr><td>estadoSiglaPK</td><td>natural</td></tr><tr><td>estado</td><td></td></tr><tr><td>pais</td><td></td></tr></table>>];
+  DimCidade [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e6efff"><tr><td colspan="2" bgcolor="#9bbcf5"><b>DimCidade</b></td></tr>
+    <tr><td>cidadeIdPK</td><td>substitutiva</td></tr><tr><td>cidade</td><td></td></tr></table>>];
+  DimLoja [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e6efff"><tr><td colspan="2" bgcolor="#9bbcf5"><b>DimLoja</b></td></tr>
+    <tr><td>lojaIdPK</td><td>substitutiva</td></tr><tr><td>nomeFantasia</td><td></td></tr></table>>];
+  DimDepartamento [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e6efff"><tr><td colspan="2" bgcolor="#9bbcf5"><b>DimDepartamento</b></td></tr>
+    <tr><td>dptoIdPK</td><td>substitutiva</td></tr><tr><td>departamento</td><td></td></tr></table>>];
+  DimHistoriaDoCaixa [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e6efff"><tr><td colspan="2" bgcolor="#9bbcf5"><b>DimHistoriaDoCaixa</b></td></tr>
+    <tr><td>historiaIdPK</td><td>substitutiva</td></tr><tr><td>notaFiscal</td><td></td></tr><tr><td>operacao</td><td>R ou D</td></tr><tr><td>descricao</td><td></td></tr></table>>];
+  FatoLoja -> DimEstado [label="estadoSiglaFK"]; FatoLoja -> DimCidade [label="cidadeIdFK"];
+  FatoLoja -> DimLoja [label="lojaIdFK"]; FatoLoja -> DimDepartamento [label="dptoIdFK"];
+  FatoLoja -> DimHistoriaDoCaixa [label="historiaIdFK"];
+}

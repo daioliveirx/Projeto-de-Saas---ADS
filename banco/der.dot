@@ -1,0 +1,13 @@
+digraph G {
+  rankdir=LR; node [shape=plaintext, fontname="Helvetica"]; edge [color="#555555", arrowhead=crow, arrowtail=tee, dir=both];
+  Pais [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>Pais</b></td></tr><tr><td>siglaPK</td></tr><tr><td>nome</td></tr></table>>];
+  Estado [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>Estado</b></td></tr><tr><td>siglaPK</td></tr><tr><td>nome</td></tr><tr><td>paisSiglaFK</td></tr></table>>];
+  Cidade [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>Cidade</b></td></tr><tr><td>idPK</td></tr><tr><td>nome</td></tr><tr><td>estadoSiglaFK</td></tr></table>>];
+  Loja [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>Loja</b></td></tr><tr><td>idPK</td></tr><tr><td>nomeFantasia</td></tr><tr><td>cidadeIdFK</td></tr></table>>];
+  CaixaAtual [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>CaixaAtual</b></td></tr><tr><td>idLojaPK (FK)</td></tr><tr><td>valor</td></tr><tr><td>atualizadoEm</td></tr></table>>];
+  Departamento [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>Departamento</b></td></tr><tr><td>idPK</td></tr><tr><td>nome</td></tr><tr><td>telefone</td></tr><tr><td>ramal</td></tr></table>>];
+  LojaDepartamento [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>LojaDepartamento</b></td></tr><tr><td>idLojaFK (PK composta)</td></tr><tr><td>idDptoFK (PK composta)</td></tr></table>>];
+  HistoriaMovimento [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#eef3fa"><tr><td bgcolor="#9bbcf5"><b>HistoriaMovimento</b></td></tr><tr><td>idPK</td></tr><tr><td>idLojaFK, idDptoFK (FK composta)</td></tr><tr><td>notaFiscal</td></tr><tr><td>op (R/D)</td></tr><tr><td>descricao</td></tr><tr><td>valor</td></tr><tr><td>dataHora</td></tr></table>>];
+  Pais -> Estado; Estado -> Cidade; Cidade -> Loja; Loja -> CaixaAtual [arrowhead=tee];
+  Loja -> LojaDepartamento; Departamento -> LojaDepartamento; LojaDepartamento -> HistoriaMovimento;
+}

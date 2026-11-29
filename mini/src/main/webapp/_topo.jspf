@@ -1,0 +1,37 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="true" %>
+<%@ page import="java.util.*, br.impacta.mini.model.*" %>
+<%!
+    // Funcoes de ajuda usadas pelas paginas
+    static String esc(String s) {            // evita que texto digitado quebre o HTML
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+    static String dinheiro(double v) {       // 1580.5 -> 1.580,50
+        return String.format(new Locale("pt", "BR"), "%,.2f", v);
+    }
+%>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Caixa da Loja</title>
+  <link rel="stylesheet" href="<%= request.getContextPath() %>/estilo.css">
+</head>
+<body>
+<nav>
+  <a href="<%= request.getContextPath() %>/index.jsp">Inicio</a>
+  <a href="<%= request.getContextPath() %>/lojas">Lojas e Caixa</a>
+  <a href="<%= request.getContextPath() %>/movimentos">Movimentos</a>
+</nav>
+<%
+    // Mensagem "de uma vez so": guardada na SESSAO pelo servlet, mostrada aqui e apagada.
+    String mensagem = (String) session.getAttribute("mensagem");
+    if (mensagem != null) {
+        out.print("<p class='msg'>" + esc(mensagem) + "</p>");
+        session.removeAttribute("mensagem");
+    }
+    String erro = (String) request.getAttribute("erro");
+    if (erro != null) {
+        out.print("<p class='erro'>" + esc(erro) + "</p>");
+    }
+%>

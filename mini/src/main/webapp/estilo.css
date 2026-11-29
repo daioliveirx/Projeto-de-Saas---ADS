@@ -1,0 +1,11 @@
+body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; color: #222; }
+nav a { margin-right: 15px; font-weight: bold; text-decoration: none; color: #0b5cad; }
+h1 { border-bottom: 2px solid #0b5cad; padding-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+th { background: #eef3fa; }
+form { background: #f7f7f7; padding: 12px; border-radius: 6px; margin: 15px 0; }
+label { display: inline-block; min-width: 110px; margin: 4px 0; }
+.msg { background: #e6f4ea; border: 1px solid #8fd19e; padding: 8px; border-radius: 4px; }
+.erro { background: #fdecea; border: 1px solid #f5a9a3; padding: 8px; border-radius: 4px; }
+.receita { color: #0a7d2c; } .despesa { color: #b3261e; }

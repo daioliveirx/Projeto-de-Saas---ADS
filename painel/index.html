@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Receita - Strangler Fig</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0b1220; color: #e8eefc; max-width: 900px; margin: 25px auto; padding: 0 15px; }
+  h1 { font-size: 1.4em; margin-bottom: 4px; }
+  .sub { color: #8fa3c7; margin-bottom: 15px; }
+  select { padding: 4px; }
+  svg { width: 100%; background: #111b30; border-radius: 6px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; background: #111b30; }
+  th, td { border: 1px solid #263556; padding: 6px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #1a2a4a; }
+  tfoot td { font-weight: bold; background: #1a2a4a; }
+  .pos { color: #5fe08a; } .neg { color: #ff7b72; }
+  .erro { background: #4a1f1f; padding: 10px; border-radius: 4px; }
+  a { color: #7db7ff; }
+</style>
+</head>
+<body>
+<h1>Painel de Receita (novo ERP)</h1>
+<div class="sub">Fonte: Data Mart "Fato Loja" via API <code>/caixa-api/api/dw/fato-loja</code>.
+   Este painel <b>nao acessa o banco</b>: so conversa com a API.</div>
+
+<label>Ano: <select id="ano"></select></label>
+<span id="aviso"></span>
+
+<svg id="grafico" viewBox="0 0 800 320"></svg>
+
+<table>
+  <thead><tr><th>Loja</th><th>Receita</th><th>Despesa</th><th>Saldo</th></tr></thead>
+  <tbody id="linhas"></tbody>
+  <tfoot><tr><td>Total</td><td id="totR"></td><td id="totD"></td><td id="totS"></td></tr></tfoot>
+</table>
+<p><a href="/mini/">Voltar ao sistema antigo (mini)</a></p>
+
+<script>
+// Endereco da API. Como o painel esta no mesmo Tomcat, basta o caminho.
+var API = "/caixa-api/api/dw/";
+var fatos = [];      // linhas da fato
+var lojas = {};      // id da loja -> nome
+
+function dinheiro(v) {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function buscar(caminho) {
+  return fetch(API + caminho).then(function (r) {
+    if (!r.ok) throw new Error("A API respondeu erro " + r.status);
+    return r.json();
+  });
+}
+
+// Soma receita/despesa de cada loja no ano escolhido
+function somarPorLoja(ano) {
+  var soma = {};
+  fatos.forEach(function (f) {
+    if (String(f.data).substring(0, 4) !== String(ano)) return;
+    if (!soma[f.lojaIdFK]) soma[f.lojaIdFK] = { receita: 0, despesa: 0 };
+    soma[f.lojaIdFK].receita += f.receita;
+    soma[f.lojaIdFK].despesa += f.despesa;
+  });
+  return Object.keys(soma).map(function (id) {
+    return { nome: lojas[id] || ("Loja " + id), receita: soma[id].receita,
+             despesa: soma[id].despesa, saldo: soma[id].receita - soma[id].despesa };
+  });
+}
+
+function desenhar() {
+  var dados = somarPorLoja(document.getElementById("ano").value);
+
+  // tabela
+  var corpo = document.getElementById("linhas");
+  corpo.innerHTML = "";
+  var tR = 0, tD = 0;
+  dados.forEach(function (d) {
+    tR += d.receita; tD += d.despesa;
+    var tr = document.createElement("tr");
+    [d.nome, dinheiro(d.receita), dinheiro(d.despesa), dinheiro(d.saldo)].forEach(function (txt, i) {
+      var td = document.createElement("td");
+      td.textContent = txt;                       // textContent: seguro contra HTML injetado
+      if (i === 3) td.className = d.saldo >= 0 ? "pos" : "neg";
+      tr.appendChild(td);
+    });
+    corpo.appendChild(tr);
+  });
+  document.getElementById("totR").textContent = dinheiro(tR);
+  document.getElementById("totD").textContent = dinheiro(tD);
+  document.getElementById("totS").textContent = dinheiro(tR - tD);
+
+  // grafico de barras (saldo por loja) em SVG
+  var svg = document.getElementById("grafico");
+  svg.innerHTML = "";
+  if (dados.length === 0) return;
+  var maior = Math.max.apply(null, dados.map(function (d) { return Math.abs(d.saldo); })) || 1;
+  var largura = 800 / dados.length;
+  dados.forEach(function (d, i) {
+    var altura = Math.abs(d.saldo) / maior * 220;
+    var x = i * largura + largura * 0.2;
+    var linhaBase = 250;
+    var y = d.saldo >= 0 ? linhaBase - altura : linhaBase;
+    var NS = "http://www.w3.org/2000/svg";
+    var barra = document.createElementNS(NS, "rect");
+    barra.setAttribute("x", x);
+    barra.setAttribute("y", y);
+    barra.setAttribute("width", largura * 0.6);
+    barra.setAttribute("height", altura);
+    barra.setAttribute("fill", d.saldo >= 0 ? "#2fbf71" : "#e5534b");
+    svg.appendChild(barra);
+
+    var nome = document.createElementNS(NS, "text");
+    nome.setAttribute("x", x + largura * 0.3);
+    nome.setAttribute("y", 285);
+    nome.setAttribute("fill", "#e8eefc");
+    nome.setAttribute("font-size", 14);
+    nome.setAttribute("text-anchor", "middle");
+    nome.textContent = d.nome;           // textContent: seguro contra HTML injetado
+    svg.appendChild(nome);
+  });
+}
+
+// Inicio: busca as dimensoes e a fato
+Promise.all([buscar("dim-loja"), buscar("fato-loja")]).then(function (res) {
+  res[0].forEach(function (l) { lojas[l.lojaIdPK] = l.nomeFantasia; });
+  fatos = res[1];
+  var anos = {};
+  fatos.forEach(function (f) { anos[String(f.data).substring(0, 4)] = true; });
+  var lista = Object.keys(anos).sort().reverse();
+  var sel = document.getElementById("ano");
+  lista.forEach(function (a) {
+    var o = document.createElement("option"); o.value = a; o.textContent = a; sel.appendChild(o);
+  });
+  sel.onchange = desenhar;
+  desenhar();
+}).catch(function (e) {
+  var aviso = document.getElementById("aviso");
+  aviso.className = "erro";
+  aviso.textContent = "Nao foi possivel carregar os dados: " + e.message;
+});
+</script>
+</body>
+</html>
